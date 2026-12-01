@@ -58,6 +58,7 @@ sections:
             gap: 0.25rem;
             max-width: 1120px;
             margin: 0 auto 0.5rem;
+            padding-left: 1rem;
             color: #000;
             font-size: 0.8rem;
             line-height: 1.5;
