@@ -13,58 +13,59 @@
 {{ if eq .RelPermalink "/publications/" }}
 <script>
   (() => {
-    function initPublicationYears() {
-      const nav = document.querySelector('#pai-years .pai-years-list');
-      if (!nav) return;
+    function initPublicationCategories() {
+      const nav = document.querySelector('#pai-years .pai-publication-tabs');
+      const entries = Array.from(document.querySelectorAll('#pai-publications .pai-paper-entry[data-category]'));
+      if (!nav || !entries.length) return;
 
-      const entries = Array.from(document.querySelectorAll('#pai-publications .pai-paper-entry[data-year]'));
-      const years = [...new Set(entries.map((entry) => entry.dataset.year))]
-        .filter((year) => /^\d{4}$/.test(year))
-        .sort((a, b) => Number(b) - Number(a));
+      const categories = ['publications', 'preprints', 'resources'];
 
-      function selectedYear() {
-        const requested = window.location.hash.match(/^#pai-year-(\d{4})$/)?.[1];
-        return years.includes(requested) ? requested : years[0];
+      function selectedCategory() {
+        const requested = window.location.hash.match(/^#pai-category-(publications|preprints|resources)$/)?.[1];
+        return categories.includes(requested) ? requested : 'publications';
       }
 
-      function showYear(year) {
+      function showCategory(category) {
         let number = 0;
+        let previousYear = '';
+
         for (const entry of entries) {
-          entry.hidden = entry.dataset.year !== year;
-          if (!entry.hidden) {
-            entry.querySelector('.pai-paper-number').textContent = `${++number}.`;
+          entry.hidden = entry.dataset.category !== category;
+          entry.removeAttribute('data-year-start');
+          entry.removeAttribute('data-first-year');
+          if (entry.hidden) continue;
+
+          if (entry.dataset.year !== previousYear) {
+            entry.dataset.yearStart = entry.dataset.year;
+            if (number === 0) entry.dataset.firstYear = '';
+            previousYear = entry.dataset.year;
           }
+
+          entry.querySelector('.pai-paper-number').textContent = String(++number) + '.';
         }
-        for (const link of nav.querySelectorAll('a')) {
-          if (link.dataset.year === year) {
-            link.setAttribute('aria-current', 'true');
+
+        for (const link of nav.querySelectorAll('a[data-category]')) {
+          if (link.dataset.category === category) {
+            link.setAttribute('aria-current', 'page');
           } else {
             link.removeAttribute('aria-current');
           }
         }
       }
 
-      for (const year of years) {
-        const link = document.createElement('a');
-        link.href = `#pai-year-${year}`;
-        link.dataset.year = year;
-        link.textContent = year;
-        link.addEventListener('click', (event) => {
-          event.preventDefault();
-          window.location.hash = `pai-year-${year}`;
-          showYear(year);
-        });
-        nav.appendChild(link);
-      }
+      nav.addEventListener('click', (event) => {
+        const link = event.target.closest('a[data-category]');
+        if (link) showCategory(link.dataset.category);
+      });
 
-      window.addEventListener('hashchange', () => showYear(selectedYear()));
-      if (years.length) showYear(selectedYear());
+      window.addEventListener('hashchange', () => showCategory(selectedCategory()));
+      showCategory(selectedCategory());
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initPublicationYears, { once: true });
+      document.addEventListener('DOMContentLoaded', initPublicationCategories, { once: true });
     } else {
-      initPublicationYears();
+      initPublicationCategories();
     }
   })();
 </script>
