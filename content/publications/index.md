@@ -54,7 +54,7 @@ sections:
         <style>
           #pai-publications .pai-paper-entry {
             display: grid;
-            grid-template-columns: 1.5rem minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr);
             gap: 0.25rem;
             max-width: 1120px;
             margin: 0 auto 0.5rem;
