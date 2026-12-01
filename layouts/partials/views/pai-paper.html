@@ -1,6 +1,12 @@
 {{ $paper := .item }}
 
-<div class="pai-paper-entry" data-year="{{ $paper.Date.Format "2006" }}">
+{{ $category := "publications" }}
+{{ if in $paper.Params.publication_types "0" }}
+  {{ $category = "resources" }}
+{{ else if in $paper.Params.publication_types "3" }}
+  {{ $category = "preprints" }}
+{{ end }}
+<div class="pai-paper-entry" data-year="{{ $paper.Date.Format "2006" }}" data-category="{{ $category }}">
   <span class="pai-paper-number">{{ add .index 1 }}.</span>
 
   <div>
